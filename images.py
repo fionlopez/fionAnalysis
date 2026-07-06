@@ -9,6 +9,8 @@ from astropy.wcs.utils import skycoord_to_pixel
 import numpy as np
 from matplotlib.patches import Circle
 from astropy.cosmology import Planck18 as cosmo
+from joeXray import events
+import os
 
 
 
@@ -23,9 +25,6 @@ def center_crop(infile, outfile, coords, boxdims=(30.*u.arcmin, 30.*u.arcmin), c
     - coords: astropy.coordinates.SkyCoord, center of crop
     - boxdims: tuple of astropy.units.Quantity, (width, height) of crop in sky units (default 30 arcmin each)
     - clobber: bool, overwrite outfile if True
-
-    Returns:
-    - None (writes cropped FITS file)
     """
     with fits.open(infile) as hdul:
         header = hdul[0].header.copy()
@@ -60,6 +59,9 @@ def center_crop(infile, outfile, coords, boxdims=(30.*u.arcmin, 30.*u.arcmin), c
     hdu = fits.PrimaryHDU(data=cropped_data, header=new_header)
     hdu.writeto(outfile, overwrite=clobber)
     print(f"Cropped image saved to {outfile}")
+
+
+    
     
 def smoothed_image(image_path, ra_center, dec_center, width_deg=0.6, height_deg=0.6,
                    kernel_std=0.35, cmap='inferno', output_path=None, show=True):
@@ -115,3 +117,24 @@ def smoothed_image(image_path, ra_center, dec_center, width_deg=0.6, height_deg=
 
 
 
+
+def create_counts_image_from_mosaic(mosaic_evt_file, image_file,
+                                    emin=0.2, emax=10.0,
+                                    binning=80):
+    """
+    Create counts image from mosaic event file using joeXray.
+    """ 
+
+    os.makedirs(os.path.dirname(image_file), exist_ok=True)
+
+    events.extract_image(
+        mosaic_evt_file,
+        image_file,
+        emin=emin * u.keV,
+        emax=emax * u.keV,
+        binning=binning,
+        events=True,
+        clobber=True
+    )
+
+    print(f"Image created: {image_file}")
