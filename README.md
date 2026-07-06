@@ -1,6 +1,6 @@
 # fionAnalysis
 
-fionAnalysis is a lightweight Python toolkit for X-ray event analysis and angular stacking of astrophysical data.
+fionAnalysis is a Python toolkit for X-ray event analysis and angular stacking of astrophysical data.
 
 It supports:
 - FITS event file processing  
